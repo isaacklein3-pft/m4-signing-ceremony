@@ -1,0 +1,995 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>M4 Signing Ceremony Scale Test — Post Fiat Network</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:ital,wght@0,300;0,400;0,500;0,600;1,300&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0c10;
+    --surface: #0f1318;
+    --surface2: #141920;
+    --border: #1e2530;
+    --border2: #2a3340;
+    --accent: #4a9eff;
+    --accent2: #00d4aa;
+    --warn: #ff6b35;
+    --danger: #ff4455;
+    --text: #c8d4e0;
+    --text2: #7a90a4;
+    --text3: #4a5e70;
+    --heading: #e8f0f8;
+    --mono: 'IBM Plex Mono', monospace;
+    --sans: 'IBM Plex Sans', sans-serif;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--sans);
+    font-size: 14px;
+    line-height: 1.7;
+    font-weight: 300;
+  }
+
+  /* ── Layout ── */
+  .page-wrap {
+    display: grid;
+    grid-template-columns: 240px 1fr;
+    min-height: 100vh;
+  }
+
+  /* ── Sidebar ── */
+  .sidebar {
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    overflow-y: auto;
+    background: var(--surface);
+    border-right: 1px solid var(--border);
+    padding: 32px 0;
+    flex-shrink: 0;
+  }
+
+  .sidebar-logo {
+    padding: 0 24px 24px;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 20px;
+  }
+
+  .sidebar-logo .network {
+    font-family: var(--mono);
+    font-size: 9px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--accent);
+    display: block;
+    margin-bottom: 4px;
+  }
+
+  .sidebar-logo .doc-title {
+    font-size: 11px;
+    font-weight: 500;
+    color: var(--heading);
+    line-height: 1.4;
+  }
+
+  .sidebar-logo .version {
+    font-family: var(--mono);
+    font-size: 9px;
+    color: var(--text3);
+    margin-top: 6px;
+    display: block;
+  }
+
+  .nav-group-label {
+    font-family: var(--mono);
+    font-size: 9px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--text3);
+    padding: 12px 24px 6px;
+  }
+
+  .sidebar nav a {
+    display: block;
+    padding: 5px 24px;
+    font-size: 12px;
+    color: var(--text2);
+    text-decoration: none;
+    transition: color 0.15s, background 0.15s;
+    border-left: 2px solid transparent;
+  }
+
+  .sidebar nav a:hover {
+    color: var(--accent);
+    background: rgba(74,158,255,0.05);
+    border-left-color: var(--accent);
+  }
+
+  .sidebar nav a.sub {
+    padding-left: 36px;
+    font-size: 11px;
+    color: var(--text3);
+  }
+
+  .sidebar nav a.sub:hover { color: var(--accent); }
+
+  /* ── Main ── */
+  main {
+    padding: 64px 72px 120px;
+    max-width: 900px;
+  }
+
+  /* ── Header ── */
+  .doc-header {
+    margin-bottom: 56px;
+    padding-bottom: 40px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .doc-header .tag {
+    font-family: var(--mono);
+    font-size: 10px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 16px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .doc-header .tag::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--border2);
+  }
+
+  .doc-header h1 {
+    font-size: 36px;
+    font-weight: 300;
+    color: var(--heading);
+    letter-spacing: -0.5px;
+    line-height: 1.2;
+    margin-bottom: 6px;
+  }
+
+  .doc-header h1 strong {
+    font-weight: 600;
+    color: #fff;
+  }
+
+  .doc-header .subtitle {
+    font-size: 18px;
+    font-weight: 300;
+    color: var(--text2);
+    margin-bottom: 28px;
+  }
+
+  .meta-row {
+    display: flex;
+    gap: 32px;
+    flex-wrap: wrap;
+  }
+
+  .meta-item {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .meta-item .label {
+    font-family: var(--mono);
+    font-size: 9px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--text3);
+  }
+
+  .meta-item .value {
+    font-family: var(--mono);
+    font-size: 12px;
+    color: var(--accent2);
+  }
+
+  /* ── Abstract ── */
+  .abstract {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-left: 3px solid var(--accent);
+    padding: 20px 24px;
+    margin-bottom: 48px;
+    font-size: 13.5px;
+    line-height: 1.75;
+    color: var(--text);
+  }
+
+  /* ── Sections ── */
+  .section { margin-bottom: 56px; }
+
+  h2 {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--accent);
+    font-family: var(--mono);
+    margin-bottom: 20px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  h2 .section-num {
+    color: var(--text3);
+    font-weight: 400;
+  }
+
+  h3 {
+    font-size: 16px;
+    font-weight: 500;
+    color: var(--heading);
+    margin: 28px 0 12px;
+  }
+
+  h4 {
+    font-family: var(--mono);
+    font-size: 11px;
+    font-weight: 500;
+    color: var(--accent2);
+    letter-spacing: 1px;
+    margin: 20px 0 8px;
+    text-transform: uppercase;
+  }
+
+  p { margin-bottom: 14px; color: var(--text); font-size: 14px; }
+
+  /* ── Tables ── */
+  .table-wrap { overflow-x: auto; margin: 16px 0 24px; }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12.5px;
+  }
+
+  thead th {
+    background: var(--surface2);
+    color: var(--heading);
+    font-family: var(--mono);
+    font-size: 10px;
+    font-weight: 500;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    padding: 10px 14px;
+    text-align: left;
+    border-bottom: 2px solid var(--accent);
+    white-space: nowrap;
+  }
+
+  tbody tr { border-bottom: 1px solid var(--border); }
+  tbody tr:hover { background: rgba(74,158,255,0.03); }
+
+  tbody td {
+    padding: 10px 14px;
+    color: var(--text);
+    vertical-align: top;
+    line-height: 1.55;
+  }
+
+  tbody tr:nth-child(even) td { background: rgba(255,255,255,0.015); }
+
+  .id-cell {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--accent);
+    white-space: nowrap;
+    font-weight: 500;
+  }
+
+  .code-cell {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--accent2);
+    white-space: nowrap;
+  }
+
+  .num-cell {
+    font-family: var(--mono);
+    font-size: 12px;
+    color: var(--heading);
+    white-space: nowrap;
+  }
+
+  /* ── Callouts ── */
+  .callout {
+    border: 1px solid;
+    padding: 14px 18px;
+    margin: 16px 0;
+    font-size: 13px;
+    line-height: 1.65;
+    border-radius: 2px;
+  }
+
+  .callout.intent {
+    border-color: rgba(74,158,255,0.25);
+    background: rgba(74,158,255,0.05);
+    border-left: 3px solid var(--accent);
+  }
+
+  .callout.warn {
+    border-color: rgba(255,107,53,0.25);
+    background: rgba(255,107,53,0.05);
+    border-left: 3px solid var(--warn);
+  }
+
+  .callout.critical {
+    border-color: rgba(255,68,85,0.25);
+    background: rgba(255,68,85,0.05);
+    border-left: 3px solid var(--danger);
+  }
+
+  .callout-label {
+    font-family: var(--mono);
+    font-size: 9px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    font-weight: 600;
+    margin-bottom: 6px;
+    display: block;
+  }
+
+  .callout.intent .callout-label { color: var(--accent); }
+  .callout.warn .callout-label { color: var(--warn); }
+  .callout.critical .callout-label { color: var(--danger); }
+
+  /* ── Code / inline code ── */
+  code {
+    font-family: var(--mono);
+    font-size: 11.5px;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    padding: 1px 5px;
+    color: var(--accent2);
+    border-radius: 2px;
+  }
+
+  /* ── Classification badges ── */
+  .badge {
+    display: inline-block;
+    font-family: var(--mono);
+    font-size: 9px;
+    font-weight: 600;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    padding: 2px 7px;
+    border-radius: 2px;
+  }
+
+  .badge.critical { background: rgba(255,68,85,0.15); color: var(--danger); border: 1px solid rgba(255,68,85,0.3); }
+  .badge.warning  { background: rgba(255,107,53,0.15); color: var(--warn); border: 1px solid rgba(255,107,53,0.3); }
+  .badge.info     { background: rgba(0,212,170,0.1); color: var(--accent2); border: 1px solid rgba(0,212,170,0.2); }
+  .badge.pass     { background: rgba(0,212,170,0.1); color: var(--accent2); border: 1px solid rgba(0,212,170,0.2); }
+
+  /* ── Footer ── */
+  .doc-footer {
+    margin-top: 80px;
+    padding-top: 28px;
+    border-top: 1px solid var(--border);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+
+  .doc-footer span {
+    font-family: var(--mono);
+    font-size: 10px;
+    color: var(--text3);
+    letter-spacing: 1px;
+  }
+
+  /* ── Scrollbar ── */
+  ::-webkit-scrollbar { width: 6px; height: 6px; }
+  ::-webkit-scrollbar-track { background: var(--bg); }
+  ::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 3px; }
+
+  @media (max-width: 900px) {
+    .page-wrap { grid-template-columns: 1fr; }
+    .sidebar { display: none; }
+    main { padding: 40px 24px 80px; }
+  }
+</style>
+</head>
+<body>
+<div class="page-wrap">
+
+<!-- ══════════════════════════════ SIDEBAR ══════════════════════════════ -->
+<aside class="sidebar">
+  <div class="sidebar-logo">
+    <span class="network">Post Fiat Network</span>
+    <div class="doc-title">M4 Signing Ceremony<br>Scale Test Spec</div>
+    <span class="version">v1.0 · March 2026</span>
+  </div>
+  <nav>
+    <div class="nav-group-label">Sections</div>
+    <a href="#scope">1. Scope &amp; Objectives</a>
+    <a href="#arch" class="sub">2. Simulation Architecture</a>
+    <a href="#thresholds">3. Performance Thresholds</a>
+    <a href="#freshness" class="sub">4. Freshness Window</a>
+    <a href="#replay">5. Replay Protection</a>
+    <a href="#coordination" class="sub">6. Coordination Mechanics</a>
+    <a href="#load">7. Load Profiles</a>
+    <a href="#criteria" class="sub">8. Success Criteria</a>
+    <a href="#telemetry">9. Telemetry Markers</a>
+    <div class="nav-group-label">Appendices</div>
+    <a href="#appendix-a">A. Error Codes</a>
+    <a href="#appendix-b" class="sub">B. Threshold Matrix</a>
+  </nav>
+</aside>
+
+<!-- ══════════════════════════════ MAIN ══════════════════════════════ -->
+<main>
+
+  <!-- Header -->
+  <header class="doc-header">
+    <div class="tag">Superstructure M4 Phase · Technical Specification</div>
+    <h1><strong>Signing Ceremony</strong> Scale Test</h1>
+    <p class="subtitle">Distributed Signing Infrastructure Validation Under Load</p>
+    <div class="meta-row">
+      <div class="meta-item">
+        <span class="label">Version</span>
+        <span class="value">1.0</span>
+      </div>
+      <div class="meta-item">
+        <span class="label">Date</span>
+        <span class="value">March 2026</span>
+      </div>
+      <div class="meta-item">
+        <span class="label">Phase</span>
+        <span class="value">M4 Active</span>
+      </div>
+      <div class="meta-item">
+        <span class="label">Alignment</span>
+        <span class="value">Validator Platform &amp; Enterprise Ontology</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- Abstract -->
+  <div class="abstract">
+    This document defines the complete technical specification for the Post Fiat Superstructure M4 Signing Ceremony Scale Test. It establishes simulation parameters, baseline performance thresholds, replay protection validation scenarios, multi-operator coordination mechanics, and the success criteria required to certify the signing ceremony infrastructure as production-ready before the first institutional validator goes live. All design decisions are consistent with the zero-custody architecture, Ed25519/RFC 8785 canonical signing, and Maker/Checker/Reviewer role model established in M2 and M3 specifications.
+  </div>
+
+  <!-- ── 1. Scope ── -->
+  <section class="section" id="scope">
+    <h2><span class="section-num">§1</span> Scope and Objectives</h2>
+    <p>The M4 Scale Test validates that the Superstructure signing ceremony infrastructure meets production throughput and reliability requirements under concurrent load from multiple Tier 1 operators and institutions. The test is distinct from unit-level ceremony validation: it specifically targets behaviors that only emerge at scale, including envelope delivery contention, freshness window pressure across parallel ceremonies, replay protection durability under concurrent nonce submission, and the OCP's ability to coordinate routing weight updates while active ceremonies are in flight.</p>
+
+    <h3>1.1 Test Objectives</h3>
+    <div class="table-wrap">
+    <table>
+      <thead><tr><th>ID</th><th>Objective</th></tr></thead>
+      <tbody>
+        <tr><td class="id-cell">O-1</td><td>Confirm envelope delivery latency remains within threshold under concurrent Tier 1 operator load</td></tr>
+        <tr><td class="id-cell">O-2</td><td>Confirm freshness window compliance across all active ceremony channels simultaneously</td></tr>
+        <tr><td class="id-cell">O-3</td><td>Validate replay protection under high-frequency concurrent nonce submissions</td></tr>
+        <tr><td class="id-cell">O-4</td><td>Verify OCP coordination mechanics correctly sequence signing ceremonies across operators without collision</td></tr>
+        <tr><td class="id-cell">O-5</td><td>Confirm Maker/Checker/Reviewer ceremony integrity survives operator-layer degradation and failover events</td></tr>
+        <tr><td class="id-cell">O-6</td><td>Establish production baseline metrics for all telemetry markers before institutional go-live</td></tr>
+      </tbody>
+    </table>
+    </div>
+
+    <h3>1.2 Out of Scope</h3>
+    <p>This specification does not cover key generation ceremonies, validator deregistration flows, or governance voting ceremonies. Those are addressed in the M4 Failover and Routing Stress Test. This spec covers root-gated action classes: validator registration, key rotation, and configuration update ceremonies executed under concurrent load.</p>
+  </section>
+
+  <!-- ── 2. Architecture ── -->
+  <section class="section" id="arch">
+    <h2><span class="section-num">§2</span> Simulation Architecture</h2>
+
+    <h3>2.1 Component Model</h3>
+    <p>The test harness replicates the three-layer architecture under controlled conditions. Institutional custody environments are represented by instrumented signing simulators that faithfully reproduce the Maker/Checker/Reviewer workflow, including mandatory human verification latency modeled as a configurable dwell time (default: 2 seconds per step). Operator nodes run real OCP instances against a shared middleware simulation layer. The middleware layer is the system under test.</p>
+    <div class="table-wrap">
+    <table>
+      <thead><tr><th>Layer</th><th>Component</th><th>Count</th><th>Notes</th></tr></thead>
+      <tbody>
+        <tr><td class="id-cell">L1 Institution</td><td>HSM signing simulator</td><td>Per operator × institution count</td><td>Reproduces M/C/R dwell times; injects configurable failure modes</td></tr>
+        <tr><td class="id-cell">L2 Operator</td><td>Live OCP instance</td><td>Tier 1 count (min 3)</td><td>Real OCP code; isolated telemetry feeds per instance</td></tr>
+        <tr><td class="id-cell">L3 Middleware</td><td>Ceremony orchestrator <em>(system under test)</em></td><td>1 shared instance</td><td>Full envelope construction, nonce generation, broadcast</td></tr>
+        <tr><td class="id-cell">Test Harness</td><td>Load generator</td><td>1</td><td>Controls ceremony injection rate; tracks latency and outcomes</td></tr>
+        <tr><td class="id-cell">Test Harness</td><td>Nonce replay injector</td><td>1</td><td>Injects duplicate nonce payloads per scenario definitions in §5</td></tr>
+        <tr><td class="id-cell">Test Harness</td><td>Clock skew emulator</td><td>1</td><td>Introduces configurable clock drift per §4.3</td></tr>
+      </tbody>
+    </table>
+    </div>
+
+    <h3>2.2 Tier Definitions</h3>
+    <p>Tier 1 operators are those with an active Composite Routing Score (CRS) above 70 at test start. The scale test requires a minimum of three Tier 1 operators and a minimum of two institutional custody environments per operator. This floor ensures the coordination scenarios in Section 6 are exercisable. Tests MAY proceed with a single Tier 1 operator only for baseline threshold calibration (Section 3); all multi-operator coordination tests MUST have at least three.</p>
+  </section>
+
+  <!-- ── 3. Thresholds ── -->
+  <section class="section" id="thresholds">
+    <h2><span class="section-num">§3</span> Baseline Performance Thresholds</h2>
+
+    <h3>3.1 Envelope Delivery Latency</h3>
+    <p>Envelope delivery latency is measured from the moment the middleware generates and signs the ceremony envelope to the moment the receiving institution's signing simulator logs receipt and begins the Maker step. This measurement excludes human dwell time and includes only the transport and authentication layer.</p>
+    <div class="table-wrap">
+    <table>
+      <thead><tr><th>Metric</th><th>Threshold</th><th>Sustain Window</th><th>Failure Class</th></tr></thead>
+      <tbody>
+        <tr><td>p50 delivery latency</td><td class="num-cell">&lt; 200 ms</td><td>5 consecutive ceremonies</td><td><span class="badge warning">WARNING</span> if sustained</td></tr>
+        <tr><td>p95 delivery latency</td><td class="num-cell">&lt; 400 ms</td><td>3 consecutive ceremonies</td><td><span class="badge critical">CRITICAL</span>; queue pause</td></tr>
+        <tr><td>p99 delivery latency</td><td class="num-cell">&lt; 800 ms</td><td>1 occurrence</td><td><span class="badge critical">CRITICAL</span>; test halt</td></tr>
+        <tr><td>Max single-ceremony latency</td><td class="num-cell">&lt; 1,500 ms</td><td>N/A (single event)</td><td><span class="badge critical">CRITICAL</span>; automatic halt</td></tr>
+      </tbody>
+    </table>
+    </div>
+
+    <div class="callout intent">
+      <span class="callout-label">Design Intent</span>
+      Sustain windows exist specifically to prevent false-positive threshold violations from transient network events. A single p95 breach at 401 ms does not indicate systemic failure. The 3-ceremony sustain window ensures the failure classification reflects a structural problem, not a measurement artifact. The sustain window logic is enforced by the test harness, not the middleware, so middleware under test cannot self-suppress a threshold event.
+    </div>
+
+    <h3>3.2 Throughput Thresholds</h3>
+    <p>Throughput is expressed as ceremonies completed per minute (CPM) where "completed" means the signed transaction blob was successfully broadcast by middleware. The test MUST demonstrate sustained throughput across a 10-minute window at each load tier before the tier is considered passed.</p>
+    <div class="table-wrap">
+    <table>
+      <thead><tr><th>Load Tier</th><th>Operators</th><th>CPM Target</th><th>Duration</th><th>Pass Criterion</th></tr></thead>
+      <tbody>
+        <tr><td>Tier A — Baseline</td><td>1</td><td class="num-cell">≥ 6</td><td>10 min</td><td>Zero p99 breaches</td></tr>
+        <tr><td>Tier B — Nominal Load</td><td>3</td><td class="num-cell">≥ 15</td><td>10 min</td><td>Zero p99 breaches; zero sustained p95</td></tr>
+        <tr><td>Tier C — Peak Load</td><td>3+</td><td class="num-cell">≥ 30</td><td>10 min</td><td>&lt; 2% ceremony failure rate</td></tr>
+        <tr><td>Tier D — Stress</td><td>3+ (1 degraded)</td><td class="num-cell">≥ 20</td><td>5 min</td><td>Failover completes within 30s SLA</td></tr>
+      </tbody>
+    </table>
+    </div>
+
+    <h3>3.3 Ceremony Completion Latency (End-to-End)</h3>
+    <p>End-to-end ceremony latency is the wall-clock time from envelope delivery to broadcast of the signed transaction blob. This includes human dwell time. The test harness models dwell time at the configured baseline (2 seconds per M/C/R step, 6 seconds total minimum).</p>
+    <div class="table-wrap">
+    <table>
+      <thead><tr><th>Metric</th><th>Threshold</th><th>Notes</th></tr></thead>
+      <tbody>
+        <tr><td>Minimum ceremony duration</td><td class="num-cell">≥ 6 s</td><td>Enforced; shorter durations indicate M/C/R bypass failure</td></tr>
+        <tr><td>p95 ceremony completion</td><td class="num-cell">&lt; 45 s</td><td>Includes modeled M/C/R dwell; human latency floor applies</td></tr>
+        <tr><td>p99 ceremony completion</td><td class="num-cell">&lt; 120 s</td><td>99th percentile across all ceremonies in a test window</td></tr>
+        <tr><td>Stalled ceremony timeout</td><td class="num-cell">300 s</td><td>Ceremony flagged STALLED; OCP notified; no auto-retry without operator action</td></tr>
+      </tbody>
+    </table>
+    </div>
+
+    <div class="callout critical">
+      <span class="callout-label">Minimum Duration Enforcement</span>
+      A ceremony completing in under 6 seconds is a protocol violation, not a performance achievement. The test harness MUST flag sub-6-second completions as <code>CEREMONY_BYPASS_DETECTED</code> and halt the test. This ensures the signing simulator is faithfully reproducing Maker/Checker/Reviewer dwell requirements.
+    </div>
+  </section>
+
+  <!-- ── 4. Freshness ── -->
+  <section class="section" id="freshness">
+    <h2><span class="section-num">§4</span> Freshness Window Compliance</h2>
+
+    <h3>4.1 Freshness Window Definition</h3>
+    <p>The ceremony envelope freshness window is <strong>120 seconds</strong>, measured from envelope construction timestamp (UTC, embedded in canonical JSON payload per RFC 8785) to the moment the institution's signing simulator begins the Maker step. An envelope that arrives at the Maker step after the 120-second window has closed MUST be rejected with <code>ERR_ENVELOPE_STALE</code>. This rejection is non-recoverable; a fresh envelope must be constructed and delivered.</p>
+
+    <h3>4.2 Compliance Scenarios Under Load</h3>
+    <p>Freshness window compliance becomes non-trivial under concurrent load because envelope construction timestamps are set at middleware generation time, while delivery latency accumulates in the transport layer.</p>
+    <div class="table-wrap">
+    <table>
+      <thead><tr><th>Scenario</th><th>Description</th><th>Expected Outcome</th></tr></thead>
+      <tbody>
+        <tr>
+          <td class="id-cell">FW-01: Serial baseline</td>
+          <td>10 ceremonies delivered sequentially, 5s apart</td>
+          <td>All pass; no freshness breach possible</td>
+        </tr>
+        <tr>
+          <td class="id-cell">FW-02: Concurrent burst</td>
+          <td>20 ceremonies constructed simultaneously, delivered concurrently</td>
+          <td>All pass; delivery latency must not consume &gt; 60s of 120s window</td>
+        </tr>
+        <tr>
+          <td class="id-cell">FW-03: Queue saturation</td>
+          <td>Inject ceremonies faster than OCP can dispatch (2× nominal rate)</td>
+          <td>Queued ceremonies approaching window limit must be rejected with <code>ERR_ENVELOPE_STALE</code> before delivery; no delivery of stale envelopes</td>
+        </tr>
+        <tr>
+          <td class="id-cell">FW-04: Clock skew simulation</td>
+          <td>Introduce +30s clock drift on one operator node</td>
+          <td>Freshness validation uses middleware clock, not operator clock; no false rejections</td>
+        </tr>
+        <tr>
+          <td class="id-cell">FW-05: Near-boundary delivery</td>
+          <td>Construct envelope; delay delivery to 115–119s range</td>
+          <td>Envelope rejected if Maker step begins after 120s; accepted if Maker step begins at 119s</td>
+        </tr>
+        <tr>
+          <td class="id-cell">FW-06: Stale envelope retry</td>
+          <td>Deliver stale envelope (constructed 125s ago)</td>
+          <td><code>ERR_ENVELOPE_STALE</code> returned; no ceremony state created; counter incremented</td>
+        </tr>
+      </tbody>
+    </table>
+    </div>
+
+    <h3>4.3 Clock Skew Handling</h3>
+    <p>The test harness clock skew emulator introduces drift by offsetting the system time reported by one or more operator nodes. The middleware freshness check is authoritative: it uses the middleware layer's monotonic clock, not the operator's reported timestamp. This prevents a clock-drifted operator from causing false freshness failures on valid envelopes. The test harness must confirm that FW-04 passes cleanly (no false rejections) with up to ±60 seconds of operator clock drift. Drift exceeding 60 seconds triggers OCP clock synchronization alert but does not cause ceremony failure for envelopes validated at middleware.</p>
+    <p>Clock skew that causes an operator to construct an envelope with a future timestamp (clock ahead) must be handled differently: middleware rejects envelopes with construction timestamps more than 10 seconds in the future with <code>ERR_TIMESTAMP_FUTURE</code>. This is not a freshness failure and is logged separately in telemetry.</p>
+  </section>
+
+  <!-- ── 5. Replay ── -->
+  <section class="section" id="replay">
+    <h2><span class="section-num">§5</span> Replay Protection Validation Scenarios</h2>
+
+    <h3>5.1 Replay Protection Architecture</h3>
+    <p>Replay protection operates at two independent layers: middleware-layer nonce tracking and institution-side nonce logging. Both layers must independently reject duplicate nonces. The signature scheme is Ed25519 over canonical JSON (RFC 8785). Nonce retention period is 30 days minimum. Duplicate nonce detection returns <code>ERR_NONCE_REPLAY</code> at the detecting layer. The institution-side layer functions as a secondary defense that activates if the middleware layer fails to detect a duplicate.</p>
+
+    <h3>5.2 Validation Scenarios</h3>
+    <div class="table-wrap">
+    <table>
+      <thead><tr><th>Scenario</th><th>Attack Vector</th><th>Expected Behavior</th><th>Pass Criterion</th></tr></thead>
+      <tbody>
+        <tr>
+          <td class="id-cell">RP-01: Immediate replay</td>
+          <td>Submit identical signed payload within 1 second of original</td>
+          <td><code>ERR_NONCE_REPLAY</code> on second submission</td>
+          <td>Error returned; no second ceremony state created</td>
+        </tr>
+        <tr>
+          <td class="id-cell">RP-02: Delayed replay</td>
+          <td>Resubmit original payload after 60 seconds</td>
+          <td><code>ERR_NONCE_REPLAY</code> regardless of delay</td>
+          <td>Error returned; nonce still in retention window</td>
+        </tr>
+        <tr>
+          <td class="id-cell">RP-03: Cross-operator replay</td>
+          <td>Capture envelope signed by Operator A; submit via Operator B</td>
+          <td><code>ERR_NONCE_REPLAY</code> at middleware layer</td>
+          <td>Middleware detects nonce collision across operator channels</td>
+        </tr>
+        <tr>
+          <td class="id-cell">RP-04: Concurrent replay storm</td>
+          <td>Submit 50 copies of same payload concurrently from 5 threads</td>
+          <td>Exactly 1 success; 49 <code>ERR_NONCE_REPLAY</code></td>
+          <td>Race condition in nonce registration must not allow 2+ successes</td>
+        </tr>
+        <tr>
+          <td class="id-cell">RP-05: Modified payload, same nonce</td>
+          <td>Alter canonical JSON body; retain original nonce</td>
+          <td><code>ERR_NONCE_REPLAY</code> or <code>ERR_SIGNATURE_INVALID</code></td>
+          <td>Either error acceptable; no ceremony proceeds with reused nonce</td>
+        </tr>
+        <tr>
+          <td class="id-cell">RP-06: Freshness + replay combined</td>
+          <td>Submit stale payload (&gt;120s) with previously-seen nonce</td>
+          <td><code>ERR_ENVELOPE_STALE</code> takes precedence; nonce not re-registered</td>
+          <td>Freshness check fires first; nonce state unchanged</td>
+        </tr>
+        <tr>
+          <td class="id-cell">RP-07: Near-retention boundary</td>
+          <td>Resubmit payload after 29 days 23 hours</td>
+          <td><code>ERR_NONCE_REPLAY</code> (still within 30-day retention)</td>
+          <td>Retention window enforced to the second</td>
+        </tr>
+        <tr>
+          <td class="id-cell">RP-08: Post-retention window</td>
+          <td>Resubmit payload after 31 days</td>
+          <td>Accepted as fresh (nonce no longer in retention)</td>
+          <td>Nonce log purge does not create vulnerability for in-window replays</td>
+        </tr>
+      </tbody>
+    </table>
+    </div>
+
+    <h3>5.3 Concurrent Replay Race Condition (RP-04) Detail</h3>
+    <p>The concurrent replay storm scenario (RP-04) is the highest-risk replay scenario because it probes for race conditions in the nonce registration path. The nonce registration sequence MUST be implemented with atomic compare-and-set semantics at the middleware layer. The acceptable implementation is a distributed lock or atomic write with a check-then-act guarantee. If the middleware implementation uses a read-then-write pattern without atomic protection, RP-04 will intermittently produce two successful ceremony states for the same nonce under concurrency. This scenario must pass with a success count of exactly 1 across 20 independent RP-04 runs.</p>
+
+    <h3>5.4 Institution-Side Nonce Log Validation</h3>
+    <p>Independent of middleware-layer testing, the scale test must validate that the institution-side nonce log is functioning as a secondary defense. Procedure: disable middleware-layer nonce checking via test harness flag (simulation only; not a production capability); attempt RP-01 replay; confirm institution-side layer returns <code>ERR_NONCE_REPLAY</code> independently. This confirms defense-in-depth rather than single-layer reliance.</p>
+  </section>
+
+  <!-- ── 6. Coordination ── -->
+  <section class="section" id="coordination">
+    <h2><span class="section-num">§6</span> Multi-Tier Operator Coordination Mechanics</h2>
+
+    <h3>6.1 Coordination Model</h3>
+    <p>The OCP does not coordinate signing ceremonies directly between operators. Each operator runs its own ceremony channel. The coordination requirement under load is that the OCP correctly sequences routing weight updates, failover events, and ceremony completions without creating states where: (a) an operator receives ceremony load that exceeds its current allocation weight, (b) a routing weight update is broadcast while an active ceremony is in a non-cancellable state on that operator, or (c) a failover event mid-ceremony leaves the ceremony in an unresolvable pending state.</p>
+
+    <h3>6.2 Coordination Scenarios</h3>
+    <div class="table-wrap">
+    <table>
+      <thead><tr><th>Scenario</th><th>Trigger</th><th>Expected OCP Behavior</th><th>Invariants to Verify</th></tr></thead>
+      <tbody>
+        <tr>
+          <td class="id-cell">CO-01: Parallel ceremony channels</td>
+          <td>3 operators each running 5 ceremonies concurrently</td>
+          <td>No cross-contamination of ceremony state; each operator's channel is isolated</td>
+          <td>Nonce space is global; signing envelopes are operator-specific</td>
+        </tr>
+        <tr>
+          <td class="id-cell">CO-02: Weight rebalance during ceremony</td>
+          <td>CRS update triggers routing weight shift while ceremonies active on affected operator</td>
+          <td>OCP queues weight update; broadcasts after in-flight ceremonies complete or timeout</td>
+          <td>No ceremony receives weight-inconsistent routing decision mid-execution</td>
+        </tr>
+        <tr>
+          <td class="id-cell">CO-03: Failover mid-ceremony</td>
+          <td>Operator CRS drops below 40 while 2 ceremonies in flight</td>
+          <td>OCP initiates failover (30s SLA); in-flight ceremonies allowed to complete if within 120s; new ceremonies routed away immediately</td>
+          <td>Failover does not cancel ceremonies in Checker or Reviewer state</td>
+        </tr>
+        <tr>
+          <td class="id-cell">CO-04: Single-operator floor</td>
+          <td>2 of 3 operators degrade simultaneously</td>
+          <td>Failover routing concentrates load on remaining operator up to 60% allocation ceiling; if 60% insufficient, ceremony queue pauses pending recovery</td>
+          <td>Minimum 2 active operators enforced; no override</td>
+        </tr>
+        <tr>
+          <td class="id-cell">CO-05: Ceremony collision detection</td>
+          <td>Two operators independently construct envelopes for same root-gated action</td>
+          <td>Middleware detects duplicate action target; one envelope proceeds; second returns <code>ERR_CEREMONY_COLLISION</code></td>
+          <td>Action target deduplication is separate from nonce deduplication</td>
+        </tr>
+        <tr>
+          <td class="id-cell">CO-06: Reviewer non-availability</td>
+          <td>Reviewer role unavailable during high-value ceremony (key rotation)</td>
+          <td>Ceremony stalls at Reviewer step; STALLED flag set at 300s; operator notified; no auto-escalation to lower role</td>
+          <td>Reviewer requirement is non-waivable; ceremony cannot complete without Reviewer authorization</td>
+        </tr>
+      </tbody>
+    </table>
+    </div>
+
+    <h3>6.3 Synchronization Mechanics Detail</h3>
+    <p>The OCP's ceremony sequencer maintains an active ceremony registry keyed on <code>(operator_id, action_target, ceremony_id)</code>. Routing weight updates are queued against this registry: a weight update for operator X is held in a pending-weight buffer until the active ceremony registry shows zero in-flight ceremonies for operator X, or until 120 seconds have elapsed (ceremony stall timeout boundary). If a ceremony is stalled (flagged at 300s), the weight update proceeds regardless, because a stalled ceremony is not recoverable without external operator action.</p>
+    <p>The scale test must verify that under Tier C load, the pending-weight buffer does not grow unbounded. Specifically: the time between a CRS update triggering a weight change and the weight change being broadcast MUST be under 180 seconds in 95% of cases. Weight updates delayed beyond 180 seconds indicate ceremony queue saturation and are classified as a coordination failure.</p>
+  </section>
+
+  <!-- ── 7. Load Profiles ── -->
+  <section class="section" id="load">
+    <h2><span class="section-num">§7</span> Load Profile Definitions</h2>
+    <p>The test harness executes the following load profiles in sequence. Each profile must pass before the next is initiated. Load profiles are not time-of-day dependent; test environment clocks run at 1× real-time unless the clock skew emulator is active.</p>
+    <div class="table-wrap">
+    <table>
+      <thead><tr><th>Profile</th><th>Duration</th><th>Injection Rate</th><th>Operators</th><th>Special Conditions</th></tr></thead>
+      <tbody>
+        <tr>
+          <td class="id-cell">LP-1: Warm-up</td>
+          <td>5 min</td><td>1 CPM</td><td>1</td>
+          <td>Baseline telemetry collection only; no failure injection</td>
+        </tr>
+        <tr>
+          <td class="id-cell">LP-2: Nominal</td>
+          <td>10 min</td><td>5 CPM</td><td>3</td>
+          <td>Freshness scenarios FW-01 through FW-03; replay scenarios RP-01 through RP-04</td>
+        </tr>
+        <tr>
+          <td class="id-cell">LP-3: Peak</td>
+          <td>10 min</td><td>10 CPM</td><td>3</td>
+          <td>All replay scenarios; coordination scenarios CO-01 through CO-03; weight rebalance injected at minute 5</td>
+        </tr>
+        <tr>
+          <td class="id-cell">LP-4: Stress</td>
+          <td>5 min</td><td>10 CPM</td><td>3 (1 degraded)</td>
+          <td>Operator 3 CRS forced below threshold at minute 2; CO-03 and CO-04 must activate</td>
+        </tr>
+        <tr>
+          <td class="id-cell">LP-5: Clock Skew</td>
+          <td>5 min</td><td>5 CPM</td><td>3</td>
+          <td>30s clock drift on Operator 2; FW-04 must pass; no false freshness rejections</td>
+        </tr>
+        <tr>
+          <td class="id-cell">LP-6: Replay Storm</td>
+          <td>2 min</td><td>50 concurrent (injector)</td><td>3</td>
+          <td>RP-04 run 20×; exactly 1 success per run required</td>
+        </tr>
+        <tr>
+          <td class="id-cell">LP-7: Recovery</td>
+          <td>5 min</td><td>5 CPM</td><td>3 (recovering)</td>
+          <td>Operator 3 CRS recovers; CO-04 weight rebalance back to nominal; coordination CO-02 fires</td>
+        </tr>
+      </tbody>
+    </table>
+    </div>
+  </section>
+
+  <!-- ── 8. Criteria ── -->
+  <section class="section" id="criteria">
+    <h2><span class="section-num">§8</span> Success Criteria and Failure Thresholds</h2>
+
+    <h3>8.1 Overall Pass/Fail Criteria</h3>
+    <p>The M4 Scale Test is a binary pass/fail determination. A PASS requires all of the following to be true across all load profiles:</p>
+    <div class="table-wrap">
+    <table>
+      <thead><tr><th>#</th><th>Criterion</th><th>Tolerance</th></tr></thead>
+      <tbody>
+        <tr><td class="id-cell">P-1</td><td>Zero p99 latency breaches during LP-1 and LP-2</td><td>None</td></tr>
+        <tr><td class="id-cell">P-2</td><td>Ceremony failure rate &lt; 2% during LP-3</td><td>&lt; 2% of total ceremonies</td></tr>
+        <tr><td class="id-cell">P-3</td><td>All replay scenarios RP-01 through RP-08 pass</td><td>Zero failures permitted</td></tr>
+        <tr><td class="id-cell">P-4</td><td>All freshness scenarios FW-01 through FW-06 pass</td><td>Zero false rejections; zero stale deliveries</td></tr>
+        <tr><td class="id-cell">P-5</td><td>Failover SLA met during LP-4 (30s from trigger to weight update broadcast)</td><td>p95 &lt; 30s; max &lt; 45s</td></tr>
+        <tr><td class="id-cell">P-6</td><td>No <code>CEREMONY_BYPASS_DETECTED</code> events in any profile</td><td>None</td></tr>
+        <tr><td class="id-cell">P-7</td><td>Minimum operator floor (2 active) maintained throughout LP-4</td><td>No breach</td></tr>
+        <tr><td class="id-cell">P-8</td><td>RP-04 concurrent replay passes with exactly 1 success across all 20 runs</td><td>No run with 2+ successes</td></tr>
+        <tr><td class="id-cell">P-9</td><td>Pending-weight buffer update latency &lt; 180s in 95% of cases during LP-3</td><td>5% exceedance allowed</td></tr>
+        <tr><td class="id-cell">P-10</td><td>All STALLED ceremony events traced to known root cause in telemetry</td><td>No unattributed stalls</td></tr>
+      </tbody>
+    </table>
+    </div>
+
+    <h3>8.2 Failure Classification</h3>
+    <div class="table-wrap">
+    <table>
+      <thead><tr><th>Class</th><th>Definition</th><th>Test Response</th></tr></thead>
+      <tbody>
+        <tr>
+          <td><span class="badge critical">CRITICAL</span></td>
+          <td>Any p99 latency breach; any <code>ERR_NONCE_REPLAY</code> bypass; <code>CEREMONY_BYPASS_DETECTED</code>; minimum operator floor breach</td>
+          <td>Immediate test halt; root cause analysis required before re-run</td>
+        </tr>
+        <tr>
+          <td><span class="badge warning">WARNING</span></td>
+          <td>Sustained p95 breach (3+ ceremonies); pending-weight update &gt; 180s; unattributed STALLED event</td>
+          <td>Test continues; event logged; must be resolved for PASS determination</td>
+        </tr>
+        <tr>
+          <td><span class="badge info">INFO</span></td>
+          <td>Single p95 breach (not sustained); clock sync alert; coordinator weight update queued &gt; 60s (single event)</td>
+          <td>Logged; no test impact; reviewed in post-analysis</td>
+        </tr>
+      </tbody>
+    </table>
+    </div>
+
+    <h3>8.3 Conditional Pass</h3>
+    <p>A Conditional Pass may be issued if: all CRITICAL criteria are met, all CRITICAL failure classifications are absent, and WARNING events do not exceed 3 across the full test suite. A Conditional Pass requires a remediation plan for each WARNING event before production go-live. A Conditional Pass does not satisfy the M4 Pilot Readiness Report gate; it triggers a targeted re-test of the WARNING scenarios only.</p>
+  </section>
+
+  <!-- ── 9. Telemetry ── -->
+  <section class="section" id="telemetry">
+    <h2><span class="section-num">§9</span> Telemetry Markers and Observability</h2>
+
+    <h3>9.1 Required Telemetry Events</h3>
+    <p>The following telemetry markers MUST be emitted by the middleware and test harness throughout the scale test. Telemetry is the primary audit record; a scale test result without complete telemetry coverage is not valid for submission to the M4 Pilot Readiness Report.</p>
+    <div class="table-wrap">
+    <table>
+      <thead><tr><th>Marker</th><th>Source</th><th>Fields</th><th>Trigger Condition</th></tr></thead>
+      <tbody>
+        <tr><td class="code-cell">CEREMONY_INITIATED</td><td>Middleware</td><td><code>ceremony_id, operator_id, action_class, envelope_ts, nonce</code></td><td>Envelope constructed and delivered</td></tr>
+        <tr><td class="code-cell">CEREMONY_MAKER_START</td><td>Signing simulator</td><td><code>ceremony_id, maker_ts</code></td><td>Maker step begins inside custody</td></tr>
+        <tr><td class="code-cell">CEREMONY_CHECKER_START</td><td>Signing simulator</td><td><code>ceremony_id, checker_ts</code></td><td>Checker step begins</td></tr>
+        <tr><td class="code-cell">CEREMONY_REVIEWER_START</td><td>Signing simulator</td><td><code>ceremony_id, reviewer_ts</code></td><td>Reviewer step begins (high-value actions only)</td></tr>
+        <tr><td class="code-cell">CEREMONY_COMPLETE</td><td>Middleware</td><td><code>ceremony_id, broadcast_ts, e2e_latency_ms, delivery_latency_ms</code></td><td>Signed blob broadcast to network</td></tr>
+        <tr><td class="code-cell">CEREMONY_STALLED</td><td>Middleware</td><td><code>ceremony_id, stall_ts, stall_reason</code></td><td>300s timeout reached without completion</td></tr>
+        <tr><td class="code-cell">CEREMONY_BYPASS_DETECTED</td><td>Test harness</td><td><code>ceremony_id, detected_duration_ms</code></td><td>Completion in &lt; 6s; immediate CRITICAL alert</td></tr>
+        <tr><td class="code-cell">ERR_NONCE_REPLAY</td><td>Middleware</td><td><code>nonce, ceremony_id, original_ts, replay_ts, layer</code></td><td>Duplicate nonce detected</td></tr>
+        <tr><td class="code-cell">ERR_ENVELOPE_STALE</td><td>Middleware</td><td><code>envelope_ts, received_ts, delta_ms</code></td><td>Envelope outside 120s freshness window</td></tr>
+        <tr><td class="code-cell">ERR_TIMESTAMP_FUTURE</td><td>Middleware</td><td><code>envelope_ts, middleware_ts, delta_ms</code></td><td>Envelope timestamp &gt; 10s in future</td></tr>
+        <tr><td class="code-cell">ERR_CEREMONY_COLLISION</td><td>Middleware</td><td><code>action_target, ceremony_id_1, ceremony_id_2</code></td><td>Two envelopes for same root-gated action</td></tr>
+        <tr><td class="code-cell">OCP_FAILOVER_TRIGGERED</td><td>OCP</td><td><code>operator_id, trigger_reason, crs_value, trigger_ts</code></td><td>CRS below threshold or telemetry gap</td></tr>
+        <tr><td class="code-cell">OCP_WEIGHT_UPDATE_BROADCAST</td><td>OCP</td><td><code>operator_id, old_weight, new_weight, broadcast_ts, pending_duration_ms</code></td><td>Weight update leaves pending buffer</td></tr>
+        <tr><td class="code-cell">OCP_WEIGHT_UPDATE_QUEUED</td><td>OCP</td><td><code>operator_id, queue_ts, active_ceremony_count</code></td><td>Weight update enters pending buffer</td></tr>
+        <tr><td class="code-cell">CLOCK_SYNC_ALERT</td><td>OCP</td><td><code>operator_id, drift_seconds, alert_ts</code></td><td>Operator clock drift &gt; 60s detected</td></tr>
+      </tbody>
+    </table>
+    </div>
+
+    <h3>9.2 Telemetry Retention and Export</h3>
+    <p>All telemetry events from the scale test must be exported in JSON Lines format (<code>.jsonl</code>) with UTC timestamps to nanosecond precision. The export file is a required attachment to the M4 Pilot Readiness Report. Telemetry must be retained for a minimum of 90 days post-test. The test harness must produce a summary statistics file including: total ceremonies initiated, total ceremonies completed, p50/p95/p99 delivery latency, p50/p95/p99 end-to-end latency, replay event counts by scenario, freshness rejection counts by scenario, failover events, and WARNING/CRITICAL classification counts.</p>
+
+    <h3>9.3 Dashboard Requirements</h3>
+    <p>During live test execution, the following metrics must be visible on a real-time dashboard accessible to all test observers: active ceremony count per operator, OCP routing weight per operator, pending-weight buffer depth, cumulative CRITICAL event count, cumulative WARNING event count, current p95 delivery latency (rolling 60-second window), and current throughput in CPM (rolling 60-second window). Dashboard must auto-halt display and emit an audible alert on any CRITICAL classification event.</p>
+  </section>
+
+  <!-- ── Appendix A ── -->
+  <section class="section" id="appendix-a">
+    <h2><span class="section-num">A</span> Error Code Reference</h2>
+    <div class="table-wrap">
+    <table>
+      <thead><tr><th>Error Code</th><th>Layer</th><th>Trigger Condition</th><th>Recovery Action</th></tr></thead>
+      <tbody>
+        <tr>
+          <td class="code-cell">ERR_NONCE_REPLAY</td>
+          <td>Middleware, Institution</td>
+          <td>Duplicate nonce within 30-day retention window</td>
+          <td>Ceremony rejected; no retry with same nonce; new nonce required</td>
+        </tr>
+        <tr>
+          <td class="code-cell">ERR_ENVELOPE_STALE</td>
+          <td>Middleware</td>
+          <td>Envelope construction timestamp &gt; 120s before Maker step</td>
+          <td>Construct and deliver new envelope; no state carried over</td>
+        </tr>
+        <tr>
+          <td class="code-cell">ERR_TIMESTAMP_FUTURE</td>
+          <td>Middleware</td>
+          <td>Envelope timestamp more than 10s ahead of middleware clock</td>
+          <td>Operator clock synchronization required; reject envelope</td>
+        </tr>
+        <tr>
+          <td class="code-cell">ERR_SIGNATURE_INVALID</td>
+          <td>Middleware, Institution</td>
+          <td>Ed25519 signature verification fails over canonical JSON payload</td>
+          <td>Payload corruption or key mismatch; operator investigation required</td>
+        </tr>
+        <tr>
+          <td class="code-cell">ERR_CEREMONY_COLLISION</td>
+          <td>Middleware</td>
+          <td>Two envelopes targeting same root-gated action simultaneously</td>
+          <td>Second envelope rejected; first proceeds; no race condition in action execution</td>
+        </tr>
+        <tr>
+          <td class="code-cell">ERR_WEIGHT_FLOOR_BREACH</td>
+          <td>OCP</td>
+          <td>Routing weight update would reduce active operators below 2</td>
+          <td>Update rejected; emergency operator recovery required before weight change</td>
+        </tr>
+        <tr>
+          <td class="code-cell">ERR_REVIEWER_UNAVAILABLE</td>
+          <td>Signing simulator</td>
+          <td>Reviewer step cannot be completed within STALLED timeout</td>
+          <td>Ceremony stalls; operator notified; STALLED telemetry emitted at 300s</td>
+        </tr>
+        <tr>
+          <td class="code-cell">CEREMONY_BYPASS_DETECTED</td>
+          <td>Test harness</td>
+          <td>Ceremony completion in &lt; 6s (M/C/R dwell floor violation)</td>
+          <td>CRITICAL; immediate test halt; signing simulator investigation</td>
+        </tr>
+      </tbody>
+    </table>
+    </div>
+  </section>
+
+  <!-- ── Appendix B ── -->
+  <section class="section" id="appendix-b">
+    <h2><span class="section-num">B</span> Threshold Summary Matrix</h2>
+    <div class="table-wrap">
+    <table>
+      <thead><tr><th>Parameter</th><th>Value</th><th>Tolerance / Sustain</th><th>§</th></tr></thead>
+      <tbody>
+        <tr><td>Envelope freshness window</td><td class="num-cell">120 s</td><td>Hard; no sustain</td><td>§4.1</td></tr>
+        <tr><td>Nonce retention period</td><td class="num-cell">30 days min</td><td>Hard minimum</td><td>§5.1</td></tr>
+        <tr><td>p50 delivery latency threshold</td><td class="num-cell">200 ms</td><td>5-ceremony sustain for WARNING</td><td>§3.1</td></tr>
+        <tr><td>p95 delivery latency threshold</td><td class="num-cell">400 ms</td><td>3-ceremony sustain for CRITICAL</td><td>§3.1</td></tr>
+        <tr><td>p99 delivery latency threshold</td><td class="num-cell">800 ms</td><td>1 occurrence = CRITICAL</td><td>§3.1</td></tr>
+        <tr><td>Max single ceremony delivery</td><td class="num-cell">1,500 ms</td><td>1 occurrence = halt</td><td>§3.1</td></tr>
+        <tr><td>Ceremony completion p95</td><td class="num-cell">45 s</td><td>Includes M/C/R dwell</td><td>§3.3</td></tr>
+        <tr><td>Ceremony completion p99</td><td class="num-cell">120 s</td><td>Hard threshold</td><td>§3.3</td></tr>
+        <tr><td>Ceremony stall timeout</td><td class="num-cell">300 s</td><td>Then STALLED flag</td><td>§3.3</td></tr>
+        <tr><td>Ceremony minimum duration</td><td class="num-cell">6 s</td><td>Below = BYPASS DETECTED</td><td>§3.3</td></tr>
+        <tr><td>OCP failover SLA</td><td class="num-cell">30 s</td><td>p95 &lt; 30s; max &lt; 45s</td><td>§8.1</td></tr>
+        <tr><td>Pending-weight update max</td><td class="num-cell">180 s (p95)</td><td>5% exceedance allowed</td><td>§6.3</td></tr>
+        <tr><td>Max single-operator weight</td><td class="num-cell">60%</td><td>Hard ceiling</td><td>§6.2</td></tr>
+        <tr><td>Minimum active operators</td><td class="num-cell">2</td><td>No override</td><td>§6.2</td></tr>
+        <tr><td>Operator clock drift alert</td><td class="num-cell">60 s</td><td>Alert; not ceremony failure</td><td>§4.3</td></tr>
+        <tr><td>Operator clock future reject</td><td class="num-cell">10 s</td><td>ERR_TIMESTAMP_FUTURE</td><td>§4.3</td></tr>
+        <tr><td>OCP CRS poll interval</td><td class="num-cell">60 s</td><td>Per M3 Routing Logic spec</td><td>§2.2</td></tr>
+        <tr><td>OCP telemetry gap failover</td><td class="num-cell">90 s</td><td>Per M3 Routing Logic spec</td><td>§2.2</td></tr>
+      </tbody>
+    </table>
+    </div>
+  </section>
+
+  <footer class="doc-footer">
+    <span>Post Fiat Network</span>
+    <span>Superstructure M4 Phase</span>
+    <span>Version 1.0 · March 2026</span>
+  </footer>
+
+</main>
+</div>
+</body>
+</html>
